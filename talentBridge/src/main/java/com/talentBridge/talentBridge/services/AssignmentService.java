@@ -20,6 +20,7 @@ public class AssignmentService {
     private final AssignmentRepository assignmentRepo;
     private final BookingRepository bookingRepo;
     private final TechnicianRepository technicianRepo;
+    private final EmailService emailService;
 
     // create assignments
     @Transactional
@@ -54,6 +55,24 @@ public class AssignmentService {
         assignment.setTechnician(technician);
 
         assignmentRepo.save(assignment);
+
+        // EMAIL TRIGGER START
+        String email = technician.getUser().getEmail();
+        String name = technician.getUser().getName();
+        String customerName = booking.getUser().getName();
+        String address = booking.getAddress();
+        String phone = booking.getUser().getPhone();
+        String serviceName = service.getName();
+
+        emailService.sendAssignmentEmail(
+                email,
+                name,
+                address,
+                phone,
+                serviceName,
+                customerName
+        );
+        // EMAIL TRIGGER END
 
         return map(assignment);
     }
@@ -115,16 +134,43 @@ public class AssignmentService {
 
         assignment.setAssignmentStatus(newStatus);
 
-        // 🔥 Professional logic
-        if (newStatus == AssignmentStatus.COMPLETED ||
-                newStatus == AssignmentStatus.CANCELLED) {
+        Booking booking = assignment.getBooking();
+
+// 🔹 IN_PROGRESS case add karo
+        if (newStatus == AssignmentStatus.IN_PROGRESS) {
+            booking.setBookingStatus(BookingStatus.IN_PROGRESS);
+        }
+
+// 🔹 COMPLETED case
+        else if (newStatus == AssignmentStatus.COMPLETED) {
 
             Technician technician = assignment.getTechnician();
             technician.setIsAvailable(true);
 
-            Booking booking = assignment.getBooking();
-            booking.setBookingStatus(BookingStatus.COMPLETED);
+            // 🔥 check all assignments of this booking
+            List<Assignment> assignments =
+                    assignmentRepo.findByBookingId(booking.getId());
+
+            boolean allCompleted = assignments.stream()
+                    .allMatch(a -> a.getAssignmentStatus() == AssignmentStatus.COMPLETED);
+
+            if (allCompleted) {
+                booking.setBookingStatus(BookingStatus.COMPLETED);
+            } else {
+                booking.setBookingStatus(BookingStatus.IN_PROGRESS);
+            }
         }
+
+// 🔹 CANCELLED case
+        else if (newStatus == AssignmentStatus.CANCELLED) {
+            booking.setBookingStatus(BookingStatus.CANCELLED);
+
+            Technician technician = assignment.getTechnician();
+            technician.setIsAvailable(true);
+        }
+
+// 🔥 IMPORTANT (missing earlier)
+        bookingRepo.save(booking);
 
         assignmentRepo.save(assignment);
 

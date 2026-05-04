@@ -239,7 +239,8 @@ const AssignTechnicianModal = ({ booking, onClose, onAssign, isPending, technici
             <>
               {selectedService && (
                 <div className="flex items-center gap-2 bg-[#FF6B00]/10 border border-[#FF6B00]/20 rounded-xl px-3 py-2 shrink-0">
-                  <Wrench size={11} className="text-[#FF6B00] shrink-0" />
+                  <Wrench size={11} className="text-[#FF6B00] s
+                  hrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] font-bold text-[#FF6B00] truncate">{selectedService.name || selectedService.serviceName}</p>
                     {selectedService.price && <p className="text-[10px] text-[#FF6B00]/60">₹{selectedService.price}</p>}
@@ -328,6 +329,7 @@ const BookingCard = ({ booking, onStatusClick, onDeleteClick, onAssignClick }) =
   const [expanded, setExpanded] = useState(false);
   const s = getStatus(booking.bookingStatus);
   const services = booking.services || [];
+  console.log(booking)
 
   return (
     <div className="bg-[#161B22] border border-white/5 rounded-2xl shadow-sm hover:shadow-md hover:border-white/10 transition-all duration-200 overflow-hidden">

@@ -8,6 +8,7 @@ import java.util.List;
 public record BookingResponse(
         Long id,
         Long userId,
+        String userName,
         String address,
         String notes,
         BookingStatus bookingStatus,

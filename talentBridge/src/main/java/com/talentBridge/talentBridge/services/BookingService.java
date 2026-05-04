@@ -164,6 +164,7 @@ public class BookingService {
         return new BookingResponse(
                 b.getId(),
                 b.getUser().getId(),
+                b.getUser().getName(),
                 b.getAddress(),
                 b.getNotes(),
                 b.getBookingStatus(),

@@ -144,7 +144,7 @@ export const Cart = () => {
 
           <button
             onClick={() => { setActionType("BOOKING"); setOpenConfirm(true); }}
-            className="w-full bg-blue-500 hover:bg-[#FF8C35] active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl
+            className="w-full bg-[#FF6B00] hover:bg-[#FF8C35] active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl
                        flex items-center justify-center gap-2 transition-all duration-200
                        shadow-md shadow-orange-900/30 cursor-pointer text-sm"
           >
